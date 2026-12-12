@@ -1,4 +1,7 @@
 #include<stdio.h>
+#if defined(_WIN32)
+#include<windows.h>//required to switch to utf8 output mode
+#endif
 
 int detectUnassignedRollNumbers(short int presenty[], int checkUpto);
 
@@ -9,6 +12,12 @@ void outputTableUnassigned(FILE* outfile, short int presenty[], int outUpto);
 
 
 int main(){
+	
+#if defined(_WIN32)
+	SetConsoleOutputCP(65001);//needs windows.h
+#endif
+
+
   printf("Attendance Counter V1.2.2\ncontrols:\ny: Present\nn: Absent\n");
   printf("j/J: jump to roll.no\n!: Finish\n Max students: 100");
 
@@ -17,7 +26,7 @@ int main(){
   int jump_no, highest_rollno_reached=0, current_rollno = 0, outputFormat, invalidRollNumbersFound = 0;
   char command, saveToDisk, filename[128];
 
-start_counting:
+start_counting: // This label is only used to restart the input part if the user wants to edit
   while (current_rollno<=MAX_PRESENTY){
     printf("\nIs Roll.no %d present?: ",current_rollno+1);
     scanf(" %c", &command);// space before %c tells scanf to ignore whitespace
@@ -83,9 +92,9 @@ start_counting:
       printf("\nInvalid output format, no output generated");
   }
   if(invalidRollNumbersFound==1){
-    printf("\nWARNING: Found invalid roll numbers\n");
+    printf("\nWARNING: Found invalid roll numbers");
   }
-    printf("Do you want to edit Attendence?(y/n):");
+    printf("\nDo you want to edit Attendence?(y/n):");
     scanf(" %c", &command);// space before %c tells scanf to ignore whitespace
     if(command == 'y' || command == 'Y')
       goto start_counting;
@@ -158,41 +167,47 @@ void outputList(FILE* outfile, short int presenty[], int outUpto){
 
 void outputTablePresent(FILE* outfile, short int presenty[], int outUpto){
 
-  fprintf(outfile, "\n|Present:------------------------|\n| ");
+  fprintf(outfile, "\n├Present:────────────────────────┐\n│ ");
+	while((outUpto+1) %10 != 0){outUpto++;}
   for(int current_rollno=0; current_rollno<=outUpto; current_rollno++){
     if(presenty[current_rollno] ==1){
       fprintf(outfile, " %2d", current_rollno+1);
     }
     else{fprintf(outfile, "   ");}
     if((current_rollno+1)%10==0){
-      fprintf(outfile, " |\n| "); //newline every 10 numbers
+      fprintf(outfile, " │\n│ "); //newline every 10 numbers
     }
   }
+	fprintf(outfile, "───────────────────────────────┘");
 }
 void outputTableAbsent(FILE* outfile, short int presenty[], int outUpto){
 
-  fprintf(outfile, "\n|Absent:-------------------------|\n| ");
+  fprintf(outfile, "\n├Absent:─────────────────────────┐\n│ ");
+	while((outUpto+1) %10 != 0){outUpto++;}
   for(int current_rollno=0; current_rollno<=outUpto; current_rollno++){
     if(presenty[current_rollno] ==2){
       fprintf(outfile, " %2d", current_rollno+1);
     }
     else{fprintf(outfile, "   ");}
     if((current_rollno+1)%10==0){
-      fprintf(outfile, " |\n| "); //newline every 10 numbers
+      fprintf(outfile, " │\n│ "); //newline every 10 numbers
     }
   }
+	fprintf(outfile, "───────────────────────────────┘");
 }
 void outputTableUnassigned(FILE* outfile, short int presenty[], int outUpto){
 
-  fprintf(outfile, "\n|Unassigned:---------------------|\n| ");
+  fprintf(outfile, "\n├Unassigned:─────────────────────┐\n│ ");
+	while((outUpto+1) %10 != 0){outUpto++;}
   for(int current_rollno=0; current_rollno<=outUpto; current_rollno++){
     if(presenty[current_rollno] !=1 && presenty[current_rollno] !=2){
       fprintf(outfile, " %2d", current_rollno+1);
     }
     else{fprintf(outfile, "   ");}
     if((current_rollno+1)%10==0){
-      fprintf(outfile, " |\n| "); //newline every 10 numbers
+      fprintf(outfile, " │\n│ "); //newline every 10 numbers
     }
   }
+	fprintf(outfile, "───────────────────────────────┘");
 }
 
